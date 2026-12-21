@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planevent — Tu fiesta completa, a tu presupuesto</title>
+<meta name="description" content="Arma tu fiesta en Ensenada con salón, foto, banquete, DJ y más, sin pasarte de tu presupuesto.">
+<link rel="stylesheet" href="/styles.css"></head><body>
+<header><a class="brand" href="/">Planevent</a><nav><button data-view="home">Armar mi fiesta</button><button data-view="providers">Proveedores</button><button data-view="requests">Mis solicitudes</button><button id="accountBtn" data-view="account">Entrar</button></nav></header>
+<main>
+<section id="view-home" class="view">
+ <div class="hero"><p class="eyebrow">Fiestas en Ensenada</p><h1>Tu fiesta completa, sin pasarte del presupuesto</h1>
+ <p>Di cuánto quieres gastar, la fecha y los invitados. Planevent combina paquetes de precio cerrado y cada proveedor confirma su fecha antes de cualquier anticipo.</p></div>
+ <form id="searchForm" class="card">
+  <label>Tipo de evento<select id="eventType"><option>Boda</option><option>XV años</option><option>Cumpleaños</option><option>Bautizo</option><option>Evento empresarial</option><option>Otro</option></select></label>
+  <div class="grid"><label>Presupuesto total (MXN)<input id="budget" type="number" min="1" required placeholder="Ej. 80000"></label>
+  <label>Fecha<input id="date" type="date" required></label><label>Invitados<input id="guests" type="number" min="1" value="100" required></label></div>
+  <fieldset><legend>¿Qué necesitas?</legend><div id="categoryChecks" class="checks"></div></fieldset>
+  <button class="primary" type="submit">Ver combinaciones en mi presupuesto</button><p id="searchMsg" class="msg"></p>
+ </form>
+ <div id="results"></div>
+ <div class="steps"><div><b>1</b><span>Dinos tu presupuesto</span></div><div><b>2</b><span>Elige una combinación</span></div><div><b>3</b><span>Cada proveedor confirma</span></div><div><b>4</b><span>Anticipo solo al final</span></div></div>
+</section>
+<section id="view-providers" class="view hidden"><h1>Proveedores</h1><p class="muted">Negocios reales registrados y aprobados. Si todavía no hay de una categoría, aquí no inventamos ninguno.</p><div id="providerList"></div></section>
+<section id="view-requests" class="view hidden"><h1>Mis solicitudes</h1><div id="requestList"></div></section>
+<section id="view-account" class="view hidden"><h1>Mi cuenta</h1><div id="accountBox"></div><div id="providerBox"></div><div id="adminBox"></div></section>
+</main><footer>Planevent · Ensenada, Baja California · Comisión de plataforma 10% incluida en el cálculo mostrado al proveedor.</footer>
+<script src="/app.js"></script></body></html>
