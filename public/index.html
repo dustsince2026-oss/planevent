@@ -18,6 +18,12 @@ header{position:sticky;top:0;z-index:10;background:rgba(23,16,43,.94);color:#fff
 .hero{background:radial-gradient(900px 480px at 85% -10%,#5b2ea6 0,transparent 60%),linear-gradient(150deg,var(--bg),var(--bg2));color:#fff;padding:64px 20px 72px}
 .wrap{max-width:1080px;margin:auto}
 .pill{display:inline-block;background:rgba(255,179,71,.16);color:var(--accent2);border:1px solid rgba(255,179,71,.45);padding:5px 14px;border-radius:999px;font-weight:700;font-size:.85rem}
+.countdown{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.cd-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,179,71,.35);border-radius:14px;padding:10px 0;width:78px;text-align:center}
+.cd-box b{display:block;font-size:1.7rem;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.cd-box span{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent2);font-weight:700}
+.cd-label{width:100%;color:#d9d2f5;font-weight:700;font-size:.95rem}
+.cd-label b{color:var(--accent2)}
 h1{font-size:clamp(2rem,5.5vw,3.4rem);line-height:1.08;margin:18px 0 14px;letter-spacing:-1px;max-width:16ch}
 h1 em{font-style:normal;color:var(--accent2)}
 .hero p{max-width:58ch;color:#d9d2f5;font-size:1.08rem}
@@ -71,6 +77,13 @@ footer .logo{font-size:1.2rem}
 <p>Planevent se está armando en Ensenada: la plataforma donde un cliente dice cuánto quiere gastar y arma su fiesta con salón, foto, video, banquete, música y más, sin pasarse del presupuesto. Antes de abrir a clientes, estamos registrando a los proveedores que van a aparecer primero.</p>
 <a class="cta" href="#registro">Registrar mi negocio gratis</a>
 <a class="cta alt" href="#clientes">Avísenme cuando abra</a>
+<div class="countdown" id="countdown">
+<div class="cd-label">⏳ Apertura estimada: <b>28 de febrero de 2027</b> · Abrimos en:</div>
+<div class="cd-box"><b id="cd-d">–</b><span>días</span></div>
+<div class="cd-box"><b id="cd-h">–</b><span>horas</span></div>
+<div class="cd-box"><b id="cd-m">–</b><span>min</span></div>
+<div class="cd-box"><b id="cd-s">–</b><span>seg</span></div>
+</div>
 </div></div>
 
 <section><div class="wrap">
@@ -181,6 +194,20 @@ catsEl.addEventListener('click',e=>{const el=e.target.closest('.cat');if(el)pick
 sel.addEventListener('change',()=>document.querySelectorAll('.cat').forEach(el=>el.classList.toggle('sel',el.dataset.cat===sel.value)));
 
 const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Cuenta regresiva a la apertura estimada: 28 feb 2027, 10:00 a.m. Ensenada (UTC-8).
+const OPEN_AT=new Date('2027-02-28T18:00:00Z').getTime();
+function tickCountdown(){
+  const el=document.getElementById('countdown');if(!el)return;
+  let diff=OPEN_AT-Date.now();
+  if(diff<=0){el.innerHTML='<div class="cd-label">🎉 <b>¡Muy pronto abrimos!</b> Estamos en los últimos ajustes.</div>';return;}
+  const d=Math.floor(diff/864e5),h=Math.floor(diff/36e5)%24,m=Math.floor(diff/6e4)%60,s=Math.floor(diff/1e3)%60;
+  const pad=n=>String(n).padStart(2,'0');
+  document.getElementById('cd-d').textContent=d;
+  document.getElementById('cd-h').textContent=pad(h);
+  document.getElementById('cd-m').textContent=pad(m);
+  document.getElementById('cd-s').textContent=pad(s);
+}
+tickCountdown();setInterval(tickCountdown,1000);
 async function submitForm(formId,msgId,boxId,url,successHtml){
   const form=document.getElementById(formId),msg=document.getElementById(msgId),btn=form.querySelector('button');
   form.addEventListener('submit',async e=>{
