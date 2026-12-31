@@ -42,5 +42,9 @@ if(!file.startsWith(PUBLIC_DIR)||!fs.existsSync(file)||fs.statSync(file).isDirec
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon'};
 return send(res,200,fs.readFileSync(file),types[path.extname(file)]||'application/octet-stream');
 }catch(e){console.error(e.message);return send(res,500,{ok:false,error:'No pudimos guardar tu registro. Inténtalo de nuevo.'});}}
-if(require.main===module)http.createServer(handle).listen(PORT,()=>console.log(`Planevent en http://localhost:${PORT}`));
-module.exports={handle,validateProvider,validateLead,CATEGORIES};
+http.createServer(handle).listen(PORT,()=>console.log(`Planevent en http://localhost:${PORT}`));
+module.exports=handle;
+module.exports.handle=handle;
+module.exports.validateProvider=validateProvider;
+module.exports.validateLead=validateLead;
+module.exports.CATEGORIES=CATEGORIES;
