@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Planevent — Panel del dueño</title>
+<style>
+:root{--bg:#17102b;--bg2:#241447;--card:#fff;--ink:#221638;--muted:#6b6284;--accent:#ff7a59;--accent2:#ffb347;--violet:#7c4dff;--ok:#12805c;--bad:#c0392b;--line:#e7e0fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#faf8ff;line-height:1.5}
+header{background:rgba(23,16,43,.97);color:#fff;position:sticky;top:0;z-index:10}
+.nav{max-width:980px;margin:auto;display:flex;align-items:center;gap:14px;padding:14px 20px}
+.logo{font-weight:900;font-size:1.35rem;letter-spacing:-.5px;color:#fff;text-decoration:none}
+.logo span{color:var(--accent2)}
+.nav .tag{color:#cfc6ee;font-weight:700;font-size:.9rem}
+.nav button{margin-left:auto}
+main{max-width:980px;margin:auto;padding:28px 20px 64px}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.5px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 24px;max-width:60ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 14px 34px rgba(60,30,140,.08)}
+.auth{max-width:460px;margin:24px auto}
+label{display:block;font-weight:700;font-size:.92rem;margin-bottom:14px}
+input{width:100%;margin-top:6px;padding:13px 14px;border:1.5px solid #d9d0f2;border-radius:12px;font:inherit;background:#fff}
+input:focus{outline:2px solid var(--violet);border-color:transparent}
+button{font:inherit;cursor:pointer}
+.primary{width:100%;border:0;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#2a1200;font-weight:900;font-size:1.02rem;padding:15px;border-radius:14px}
+.primary:disabled{opacity:.6;cursor:wait}
+.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.45);font-weight:700;padding:9px 16px;border-radius:11px}
+.msg{min-height:1.4em;font-weight:700;margin:12px 0 0}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-bottom:22px}
+.count{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.count b{font-size:1.8rem;display:block;line-height:1.1}
+.count span{color:var(--muted);font-weight:700;font-size:.88rem}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 16px}
+.tab{border:2px solid var(--line);background:#fff;font-weight:800;padding:10px 18px;border-radius:999px;color:var(--ink)}
+.tab.sel{border-color:var(--accent);background:#fff4ef}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filter{border:1.5px solid var(--line);background:#fff;font-weight:700;padding:7px 14px;border-radius:999px;color:var(--muted)}
+.filter.sel{border-color:var(--violet);color:var(--violet);background:#f1ebff}
+.item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+.item h3{margin:0 0 4px;font-size:1.15rem}
+.meta{color:var(--muted);font-size:.92rem}
+.badge{display:inline-block;font-weight:800;font-size:.78rem;padding:3px 11px;border-radius:999px;vertical-align:middle;margin-left:8px}
+.badge.pendiente{background:#fff3d6;color:#8a5a00}
+.badge.aprobado{background:#e2f5ec;color:var(--ok)}
+.badge.rechazado{background:#fde8e5;color:var(--bad)}
+.pkg{margin:12px 0;background:#faf8ff;border:1px solid #f1ecfd;border-radius:12px;padding:12px 14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{border:0;font-weight:800;padding:11px 20px;border-radius:12px}
+.btn.approve{background:var(--ok);color:#fff}
+.btn.reject{background:#fff;color:var(--bad);border:1.5px solid #f0b8b1}
+.btn.pending{background:#fff;color:var(--muted);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:wait}
+.wa{font-weight:800;color:var(--ok);text-decoration:none}
+.empty{background:#f1ebff;border-radius:16px;padding:28px;text-align:center;color:var(--muted);font-weight:700}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<a class="logo" href="/">Plane<span>vent</span></a>
+<span class="tag">Panel del dueño</span>
+<button class="ghost hidden" id="logoutBtn" type="button">Cerrar sesión</button>
+</div></header>
+
+<main>
+<p class="msg" id="topMsg">Cargando…</p>
+
+<section class="card auth hidden" id="setupView">
+<h1>Crea tu cuenta de dueño</h1>
+<p class="sub">Esta es la única cuenta de administrador de Planevent. Con ella apruebas proveedores y ves a los clientes interesados. Guarda bien tu contraseña.</p>
+<form id="setupForm">
+<label>Correo<input type="email" id="setupEmail" autocomplete="email" required placeholder="tu@correo.com"></label>
+<label>Contraseña<input type="password" id="setupPass" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres"></label>
+<label>Confirmar contraseña<input type="password" id="setupConfirm" autocomplete="new-password" minlength="8" required placeholder="Repite tu contraseña"></label>
+<button class="primary" type="submit">Crear cuenta de dueño</button>
+<p class="msg" id="setupMsg"></p>
+</form>
+</section>
+
+<section class="card auth hidden" id="loginView">
+<h1>Inicia sesión</h1>
+<p class="sub">Panel del dueño de Planevent.</p>
+<form id="loginForm">
+<label>Correo<input type="email" id="loginEmail" autocomplete="email" required placeholder="tu@correo.com"></label>
+<label>Contraseña<input type="password" id="loginPass" autocomplete="current-password" required placeholder="Tu contraseña"></label>
+<button class="primary" type="submit">Entrar al panel</button>
+<p class="msg" id="loginMsg"></p>
+</form>
+</section>
+
+<section class="hidden" id="panelView">
+<h1>Proveedores y clientes</h1>
+<p class="sub" id="panelSub"></p>
+<div class="counts">
+<div class="count"><b id="cPend">0</b><span>Pendientes</span></div>
+<div class="count"><b id="cApr">0</b><span>Aprobados</span></div>
+<div class="count"><b id="cRech">0</b><span>Rechazados</span></div>
+<div class="count"><b id="cLeads">0</b><span>Clientes interesados</span></div>
+</div>
+
+<div class="tabs">
+<button class="tab sel" id="tabProviders" type="button">Proveedores</button>
+<button class="tab" id="tabLeads" type="button">Clientes interesados</button>
+</div>
+
+<div id="providersView">
+<div class="filters" id="filters">
+<button class="filter sel" data-f="todos" type="button">Todos</button>
+<button class="filter" data-f="pendiente" type="button">Pendientes</button>
+<button class="filter" data-f="aprobado" type="button">Aprobados</button>
+<button class="filter" data-f="rechazado" type="button">Rechazados</button>
+</div>
+<div id="providersList"></div>
+</div>
+
+<div id="leadsView" class="hidden"><div id="leadsList"></div></div>
+<p class="msg" id="panelMsg"></p>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const CATS={salon:'Salón',foto:'Fotografía',video:'Video',banquete:'Banquete',musica:'Música / DJ',decoracion:'Decoración',pastel:'Pastel',mobiliario:'Mobiliario',otro:'Otro'};
+let providers=[],leads=[],filter='todos';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>v==null||v===''?'':Number(v).toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+const fecha=v=>v?new Date(v).toLocaleString('es-MX',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+function waLink(num){let d=String(num||'').replace(/\D/g,'');if(d.length===10)d='52'+d;return 'https://wa.me/'+d;}
+async function api(path,opts={}){const r=await fetch(path,{headers:{'Content-Type':'application/json'},...opts});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||'Algo salió mal. Inténtalo de nuevo.');return data;}
+function show(id){['setupView','loginView','panelView'].forEach(v=>$(v).classList.toggle('hidden',v!==id));$('logoutBtn').classList.toggle('hidden',id!=='panelView');}
+
+async function init(){
+  try{
+    const s=await api('/api/admin/status');
+    $('topMsg').textContent='';
+    if(!s.hasAdmin)show('setupView');
+    else if(!s.authenticated)show('loginView');
+    else{$('panelSub').textContent='Sesión de '+s.email+'. Aprueba o rechaza proveedores con un toque.';show('panelView');await loadAll();}
+  }catch(e){$('topMsg').className='msg err';$('topMsg').textContent=e.message;}
+}
+async function loadAll(){
+  const[a,b]=await Promise.all([api('/api/admin/providers'),api('/api/admin/leads')]);
+  providers=a.providers;leads=b.leads;render();
+}
+function render(){
+  $('cPend').textContent=providers.filter(p=>p.status==='pendiente').length;
+  $('cApr').textContent=providers.filter(p=>p.status==='aprobado').length;
+  $('cRech').textContent=providers.filter(p=>p.status==='rechazado').length;
+  $('cLeads').textContent=leads.length;
+  const list=providers.filter(p=>filter==='todos'||p.status===filter);
+  $('providersList').innerHTML=list.length?list.map(p=>`
+    <article class="item">
+      <h3>${esc(p.business_name)}<span class="badge ${esc(p.status)}">${esc(p.status)}</span></h3>
+      <div class="meta">${esc(CATS[p.category]||p.category)} · ${esc(p.city||'Ensenada')} · Registrado el ${esc(fecha(p.created_at))}</div>
+      <div class="meta">Contacto: ${esc(p.contact_name)} · <a class="wa" href="${waLink(p.whatsapp)}" target="_blank" rel="noopener">WhatsApp ${esc(p.whatsapp)}</a>${p.email?' · '+esc(p.email):''}</div>
+      <div class="pkg"><b>Paquete:</b> ${esc(p.package_description)}${p.price_from_mxn!=null?'<br><b>Precio desde:</b> '+esc(money(p.price_from_mxn)):''}${p.social_url?'<br><b>Redes:</b> <a href="'+esc(p.social_url)+'" target="_blank" rel="noopener">'+esc(p.social_url)+'</a>':''}${p.notes?'<br><b>Notas:</b> '+esc(p.notes):''}</div>
+      <div class="actions">
+        ${p.status!=='aprobado'?`<button class="btn approve" data-id="${esc(p.id)}" data-status="aprobado" type="button">Aprobar</button>`:''}
+        ${p.status!=='rechazado'?`<button class="btn reject" data-id="${esc(p.id)}" data-status="rechazado" type="button">Rechazar</button>`:''}
+        ${p.status!=='pendiente'?`<button class="btn pending" data-id="${esc(p.id)}" data-status="pendiente" type="button">Volver a pendiente</button>`:''}
+      </div>
+    </article>`).join(''):'<div class="empty">No hay proveedores en esta lista todavía.</div>';
+  $('leadsList').innerHTML=leads.length?leads.map(l=>`
+    <article class="item">
+      <h3>${esc(l.name)}<span class="badge pendiente">${esc(l.status)}</span></h3>
+      <div class="meta">Contacto: ${/^\d[\d\s()-]*$/.test(l.contact)?`<a class="wa" href="${waLink(l.contact)}" target="_blank" rel="noopener">${esc(l.contact)}</a>`:esc(l.contact)} · ${esc(fecha(l.created_at))}</div>
+      <div class="pkg">${l.event_type?'<b>Evento:</b> '+esc(l.event_type)+'<br>':''}${l.event_date?'<b>Fecha:</b> '+esc(l.event_date)+'<br>':''}${l.budget_mxn!=null?'<b>Presupuesto:</b> '+esc(money(l.budget_mxn))+'<br>':''}${l.notes?'<b>Notas:</b> '+esc(l.notes):''}</div>
+    </article>`).join(''):'<div class="empty">Todavía no hay clientes interesados registrados.</div>';
+  document.querySelectorAll('#providersList .btn').forEach(btn=>btn.addEventListener('click',()=>setStatus(btn)));
+}
+async function setStatus(btn){
+  btn.disabled=true;$('panelMsg').textContent='';
+  try{
+    const r=await api('/api/admin/providers/'+encodeURIComponent(btn.dataset.id)+'/status',{method:'PATCH',body:JSON.stringify({status:btn.dataset.status})});
+    const i=providers.findIndex(p=>p.id===r.provider.id);if(i>=0)providers[i]=r.provider;
+    render();
+    $('panelMsg').className='msg ok';
+    $('panelMsg').textContent=r.provider.business_name+' quedó como '+r.provider.status+'.';
+  }catch(e){btn.disabled=false;$('panelMsg').className='msg err';$('panelMsg').textContent=e.message;}
+}
+$('filters').addEventListener('click',e=>{
+  const b=e.target.closest('.filter');if(!b)return;
+  filter=b.dataset.f;
+  document.querySelectorAll('.filter').forEach(f=>f.classList.toggle('sel',f===b));
+  render();
+});
+$('tabProviders').addEventListener('click',()=>{$('tabProviders').classList.add('sel');$('tabLeads').classList.remove('sel');$('providersView').classList.remove('hidden');$('leadsView').classList.add('hidden');});
+$('tabLeads').addEventListener('click',()=>{$('tabLeads').classList.add('sel');$('tabProviders').classList.remove('sel');$('leadsView').classList.remove('hidden');$('providersView').classList.add('hidden');});
+$('setupForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=e.target.querySelector('button');btn.disabled=true;$('setupMsg').textContent='';
+  if($('setupPass').value!==$('setupConfirm').value){$('setupMsg').className='msg err';$('setupMsg').textContent='Las contraseñas no coinciden.';btn.disabled=false;return;}
+  try{
+    await api('/api/admin/setup',{method:'POST',body:JSON.stringify({email:$('setupEmail').value,password:$('setupPass').value,confirm:$('setupConfirm').value})});
+    await init();
+  }catch(err){$('setupMsg').className='msg err';$('setupMsg').textContent=err.message;btn.disabled=false;}
+});
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=e.target.querySelector('button');btn.disabled=true;$('loginMsg').textContent='';
+  try{
+    await api('/api/admin/login',{method:'POST',body:JSON.stringify({email:$('loginEmail').value,password:$('loginPass').value})});
+    await init();
+  }catch(err){$('loginMsg').className='msg err';$('loginMsg').textContent=err.message;btn.disabled=false;}
+});
+$('logoutBtn').addEventListener('click',async()=>{await api('/api/admin/logout',{method:'POST',body:'{}'}).catch(()=>{});location.reload();});
+init();
+</script>
+</body>
+</html>
