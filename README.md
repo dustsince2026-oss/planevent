@@ -1,28 +1,31 @@
 # Planevent
 
-Plataforma real (vacía al inicio) para armar fiestas por presupuesto en Ensenada.
+Fiestas por presupuesto en Ensenada. **V1 (30 dic 2026): página «en desarrollo» para registrar proveedores primero.** Clientes todavía no; solo lista de aviso. Sin pagos.
 
 ## Arquitectura
-- Vercel preset **Node**, entrypoint raíz `server.js` (sin rewrite a `/server.js`, para no romper `/api/*`).
-- Supabase proyecto `planevent`; ejecutar `schema.sql` completo (tablas + RLS + GRANTs a `service_role`).
-- Sin dependencias npm. En producción todo pasa por `server.js` con `SUPABASE_SERVICE_ROLE_KEY`; la llave nunca va al navegador.
+- Vercel preset **Node**, entrypoint raíz `server.js`. `vercel.json` solo con el rewrite de TallerYa, sin bloque `functions` (rompe el build si no hay funciones en `api/`). Nunca rewrite a `/server.js`: reemplaza la ruta y `/api/*` deja de llegar (lección Registro del Taller).
+- Supabase proyecto **Onlyclick2**, tablas aparte `planevent_providers` y `planevent_leads` (status default `pendiente`). Ejecutar `supabase/schema.sql` completo en SQL Editor: tablas + RLS + GRANTs a `service_role` (sin GRANT da `permission denied` aunque RLS esté bien).
+- Sin dependencias npm. Todo pasa por `server.js` con la llave `service_role`; la llave nunca va al navegador, a archivos ni a commits.
+- Anti-spam: honeypot + rate limit simple por IP (8 envíos / 10 min, en memoria por instancia).
+- Modelo futuro de contratos: independientes cliente–cada proveedor; Planevent es intermediario. La página no promete otra cosa.
 
-## Variables en Vercel
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `SESSION_SECRET` (valor largo aleatorio)
-- `OWNER_EMAIL` (correo con el que Orlan crea su cuenta; ese correo puede aprobar proveedores)
+## Variables en Vercel (Production)
+- `SUPABASE_URL` (URL del proyecto Onlyclick2)
+- `SUPABASE_SERVICE_ROLE_KEY` (llave service_role de Onlyclick2)
 
-## Flujo
-1. Proveedor crea cuenta, registra negocio, paquetes de precio cerrado y fechas bloqueadas.
-2. Dueño aprueba proveedor; antes de eso no aparece públicamente.
-3. Cliente pone presupuesto, fecha, invitados y servicios; recibe combinaciones dentro del presupuesto.
-4. Cliente solicita; cada proveedor confirma/rechaza la fecha.
-5. Anticipo (30% calculado) solo se habilita cuando todos confirman. Por ahora es simulado/manual, sin cargo. Comisión Planevent simulada: 10%.
-6. Clip se conecta al final, cuando Orlan lo autorice.
+Copiarlas desde el dashboard de Supabase directo a Vercel; no pegarlas en chat ni en archivos.
+
+## Despliegue
+1. Repo GitHub `dustsince2026-oss/planevent` con estos archivos (sin `legacy-2026-12-21/` si se quiere repo limpio; es el prototipo anterior).
+2. Supabase Onlyclick2 → SQL Editor → ejecutar `supabase/schema.sql`.
+3. Vercel → proyecto nuevo desde el repo, preset **Node**. Build debe decir «Using server.js as the root entrypoint» y crear 1 función `/index`.
+4. Vercel → Settings → Environment Variables: las dos de arriba. Redeploy.
+5. Vercel → Domains: agregar `planevent.com.mx` y `www.planevent.com.mx`; crear en Cloudflare los registros DNS que Vercel pida. No tocar DNS de onlyclick.com.mx.
+6. Verificación en vivo obligatoria: `curl -I https://planevent.com.mx` = 200; `curl https://planevent.com.mx/api/health` = `{"ok":true,...}`; registro de prueba «PRUEBA CODY BORRAR» en proveedor y cliente, confirmar filas en Supabase y borrarlas.
 
 ## Local
-`npm test` usa `data/db.json` temporal y lo borra. `npm run dev` abre en puerto 3000 sin Supabase solo para desarrollo.
+`npm test` corre smoke test con stub de Supabase (home, health, registro proveedor/cliente, validación, honeypot). `npm run dev` abre en puerto 3000; sin variables de Supabase la página carga pero los registros responden error 500 controlado.
 
-## Dominio
-`planevent.com.mx` en Cloudflare sin migrar nameservers: agregar en Vercel el dominio y crear en Cloudflare los registros que Vercel indique (normalmente A `@` y CNAME `www`), verificando en vivo `/` y `/api/health`.
+## Pendiente después de v1
+- Panel de aprobación de proveedores (por ahora los registros se revisan en Supabase).
+- Catálogo/paquetes, contratos digitales por proveedor, pagos con Clip.

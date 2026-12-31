@@ -1,1 +1,13 @@
-{"engines":{"node":">=18"},"name":"planevent","private":true,"scripts":{"dev":"node server.js","start":"node server.js","test":"node test.js"},"version":"1.0.0"}
+{
+  "name": "planevent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Planevent — fiestas por presupuesto en Ensenada. V1: registro de proveedores.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test/smoke.js"
+  },
+  "engines": { "node": ">=18" }
+}
