@@ -1,24 +1,206 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Planevent — Tu fiesta completa, a tu presupuesto</title>
-<meta name="description" content="Arma tu fiesta en Ensenada con salón, foto, banquete, DJ y más, sin pasarte de tu presupuesto.">
-<link rel="stylesheet" href="/styles.css"></head><body>
-<header><a class="brand" href="/">Planevent</a><nav><button data-view="home">Armar mi fiesta</button><button data-view="providers">Proveedores</button><button data-view="requests">Mis solicitudes</button><button id="accountBtn" data-view="account">Entrar</button></nav></header>
-<main>
-<section id="view-home" class="view">
- <div class="hero"><p class="eyebrow">Fiestas en Ensenada</p><h1>Tu fiesta completa, sin pasarte del presupuesto</h1>
- <p>Di cuánto quieres gastar, la fecha y los invitados. Planevent combina paquetes de precio cerrado y cada proveedor confirma su fecha antes de cualquier anticipo.</p></div>
- <form id="searchForm" class="card">
-  <label>Tipo de evento<select id="eventType"><option>Boda</option><option>XV años</option><option>Cumpleaños</option><option>Bautizo</option><option>Evento empresarial</option><option>Otro</option></select></label>
-  <div class="grid"><label>Presupuesto total (MXN)<input id="budget" type="number" min="1" required placeholder="Ej. 80000"></label>
-  <label>Fecha<input id="date" type="date" required></label><label>Invitados<input id="guests" type="number" min="1" value="100" required></label></div>
-  <fieldset><legend>¿Qué necesitas?</legend><div id="categoryChecks" class="checks"></div></fieldset>
-  <button class="primary" type="submit">Ver combinaciones en mi presupuesto</button><p id="searchMsg" class="msg"></p>
- </form>
- <div id="results"></div>
- <div class="steps"><div><b>1</b><span>Dinos tu presupuesto</span></div><div><b>2</b><span>Elige una combinación</span></div><div><b>3</b><span>Cada proveedor confirma</span></div><div><b>4</b><span>Anticipo solo al final</span></div></div>
-</section>
-<section id="view-providers" class="view hidden"><h1>Proveedores</h1><p class="muted">Negocios reales registrados y aprobados. Si todavía no hay de una categoría, aquí no inventamos ninguno.</p><div id="providerList"></div></section>
-<section id="view-requests" class="view hidden"><h1>Mis solicitudes</h1><div id="requestList"></div></section>
-<section id="view-account" class="view hidden"><h1>Mi cuenta</h1><div id="accountBox"></div><div id="providerBox"></div><div id="adminBox"></div></section>
-</main><footer>Planevent · Ensenada, Baja California · Comisión de plataforma 10% incluida en el cálculo mostrado al proveedor.</footer>
-<script src="/app.js"></script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planevent — En desarrollo · Proveedores de eventos en Ensenada</title>
+<meta name="description" content="Planevent se está armando en Ensenada. Primero se registran los proveedores de eventos: salón, foto, video, banquete, música y más. Registro sin costo.">
+<style>
+:root{--bg:#17102b;--bg2:#241447;--card:#fff;--ink:#221638;--muted:#6b6284;--accent:#ff7a59;--accent2:#ffb347;--violet:#7c4dff;--ok:#12805c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#faf8ff;line-height:1.55}
+header{position:sticky;top:0;z-index:10;background:rgba(23,16,43,.94);color:#fff;backdrop-filter:blur(6px)}
+.nav{max-width:1080px;margin:auto;display:flex;align-items:center;gap:16px;padding:14px 20px}
+.logo{font-weight:900;font-size:1.45rem;letter-spacing:-.5px;color:#fff;text-decoration:none}
+.logo span{color:var(--accent2)}
+.nav nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+.nav a{color:#e8e2ff;text-decoration:none;font-weight:600;font-size:.95rem}
+.hero{background:radial-gradient(900px 480px at 85% -10%,#5b2ea6 0,transparent 60%),linear-gradient(150deg,var(--bg),var(--bg2));color:#fff;padding:64px 20px 72px}
+.wrap{max-width:1080px;margin:auto}
+.pill{display:inline-block;background:rgba(255,179,71,.16);color:var(--accent2);border:1px solid rgba(255,179,71,.45);padding:5px 14px;border-radius:999px;font-weight:700;font-size:.85rem}
+h1{font-size:clamp(2rem,5.5vw,3.4rem);line-height:1.08;margin:18px 0 14px;letter-spacing:-1px;max-width:16ch}
+h1 em{font-style:normal;color:var(--accent2)}
+.hero p{max-width:58ch;color:#d9d2f5;font-size:1.08rem}
+.cta{display:inline-block;margin-top:22px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#2a1200;font-weight:800;padding:15px 28px;border-radius:14px;text-decoration:none;font-size:1.05rem;box-shadow:0 10px 26px rgba(255,122,89,.35)}
+.cta.alt{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.4);box-shadow:none;margin-left:10px}
+section{padding:56px 20px}
+h2{font-size:clamp(1.5rem,3.5vw,2.1rem);letter-spacing:-.5px;margin:0 0 10px}
+.sub{color:var(--muted);max-width:62ch;margin:0 0 28px}
+.example{background:var(--card);border:1px solid #e7e0fb;border-radius:20px;padding:26px;box-shadow:0 14px 34px rgba(60,30,140,.08)}
+.example .total{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-top:2px dashed #e7e0fb;margin-top:16px;padding-top:16px;font-weight:800;font-size:1.15rem}
+.row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #f1ecfd}
+.row b{white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.step{background:var(--card);border:1px solid #e7e0fb;border-radius:18px;padding:24px}
+.step .n{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--accent));color:#fff;font-weight:900;display:grid;place-items:center;font-size:1.1rem;margin-bottom:12px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.cat{background:var(--card);border:2px solid #e7e0fb;border-radius:16px;padding:20px 14px;text-align:center;cursor:pointer;font-weight:700;transition:.15s}
+.cat:hover,.cat.sel{border-color:var(--accent);transform:translateY(-2px)}
+.cat .ic{font-size:1.9rem;display:block;margin-bottom:8px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.term{background:#f1ebff;border-radius:18px;padding:24px}
+.term b{font-size:1.25rem;display:block;margin-bottom:6px}
+form.card{background:var(--card);border:1px solid #e7e0fb;border-radius:20px;padding:28px;box-shadow:0 14px 34px rgba(60,30,140,.08)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.cta.alt{margin-left:0;margin-top:12px}}
+label{display:block;font-weight:700;font-size:.92rem;margin-bottom:14px}
+input,select,textarea{width:100%;margin-top:6px;padding:13px 14px;border:1.5px solid #d9d0f2;border-radius:12px;font:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--violet);border-color:transparent}
+button.primary{width:100%;border:0;cursor:pointer;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#2a1200;font-weight:900;font-size:1.05rem;padding:16px;border-radius:14px}
+button.primary:disabled{opacity:.6;cursor:wait}
+.msg{min-height:1.4em;font-weight:700;margin:12px 0 0}
+.msg.err{color:#c0392b}.msg.ok{color:var(--ok)}
+.hp{position:absolute;left:-9999px;opacity:0;height:0}
+.success{background:#e9f8f1;border:1.5px solid #9fe3c6;border-radius:18px;padding:28px;text-align:center}
+.success .big{font-size:2.6rem}
+details{background:var(--card);border:1px solid #e7e0fb;border-radius:14px;padding:16px 20px;margin-bottom:12px}
+summary{font-weight:800;cursor:pointer}
+footer{background:var(--bg);color:#cfc6ee;padding:36px 20px;text-align:center}
+footer .logo{font-size:1.2rem}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<a class="logo" href="/">Plane<span>vent</span></a>
+<nav><a href="#como">Cómo funciona</a><a href="#categorias">Categorías</a><a href="#registro">Soy proveedor</a><a href="#clientes">Soy cliente</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+<span class="pill">🚧 En desarrollo · Ensenada, B.C.</span>
+<h1>Tu fiesta completa, <em>a tu presupuesto</em>. Primero, los proveedores.</h1>
+<p>Planevent se está armando en Ensenada: la plataforma donde un cliente dice cuánto quiere gastar y arma su fiesta con salón, foto, video, banquete, música y más, sin pasarse del presupuesto. Antes de abrir a clientes, estamos registrando a los proveedores que van a aparecer primero.</p>
+<a class="cta" href="#registro">Registrar mi negocio gratis</a>
+<a class="cta alt" href="#clientes">Avísenme cuando abra</a>
+</div></div>
+
+<section><div class="wrap">
+<h2>Así se va a ver un paquete</h2>
+<p class="sub">Ejemplo de cómo un cliente armaría su fiesta con un presupuesto de $60,000. Cada proveedor pone su paquete y su precio; Planevent combina las opciones que sí caben.</p>
+<div class="example">
+<div class="row"><span>🏛️ Salón para 150 personas</span><b>$18,000</b></div>
+<div class="row"><span>🍽️ Banquete para 150</span><b>$22,500</b></div>
+<div class="row"><span>📸 Fotografía, cobertura completa</span><b>$8,000</b></div>
+<div class="row"><span>🎵 Música / DJ, 5 horas</span><b>$6,500</b></div>
+<div class="row"><span>🎂 Pastel para 150</span><b>$3,200</b></div>
+<div class="total"><span>Total del paquete</span><span>$58,200 <small style="color:var(--ok)">✓ dentro del presupuesto</small></span></div>
+</div>
+</div></section>
+
+<section id="como" style="background:#f4f0ff"><div class="wrap">
+<h2>Cómo va a funcionar</h2>
+<p class="sub">Tres pasos, sin vueltas.</p>
+<div class="steps">
+<div class="step"><div class="n">1</div><b>El cliente pone su presupuesto</b><p>Fecha, invitados, tipo de evento y cuánto quiere gastar en total.</p></div>
+<div class="step"><div class="n">2</div><b>Planevent arma combinaciones</b><p>Con los paquetes de los proveedores registrados, le muestra opciones completas que sí caben en su presupuesto.</p></div>
+<div class="step"><div class="n">3</div><b>Cada proveedor confirma y contrata</b><p>Cada proveedor confirma su fecha y firma su propio contrato con el cliente. Tú respondes por tu servicio, nadie más.</p></div>
+</div>
+</div></section>
+
+<section id="categorias"><div class="wrap">
+<h2>Buscamos proveedores de estas categorías</h2>
+<p class="sub">Toca tu categoría y el formulario se llena solo. Si tu giro no está, elige «Otro».</p>
+<div class="cats" id="cats"></div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+<h2>Condiciones claras desde el inicio</h2>
+<p class="sub">Sin letras chicas.</p>
+<div class="terms">
+<div class="term"><b>Registro sin costo</b>Registrar tu negocio y aparecer en Planevent no cuesta nada.</div>
+<div class="term"><b>Comisión ~10% solo al vender</b>Planevent gana únicamente cuando te llega un cliente y se cierra la venta. Sin ventas, sin cobros.</div>
+<div class="term"><b>Aprobación manual</b>Cada proveedor se revisa antes de aparecer, para que el catálogo sea de negocios reales de Ensenada.</div>
+</div>
+</div></section>
+
+<section id="registro" style="background:#f4f0ff"><div class="wrap">
+<h2>Registra tu negocio</h2>
+<p class="sub">Déjanos tus datos y tu paquete principal. Te contactamos por WhatsApp para revisar tu registro antes de que aparezcas en la plataforma.</p>
+<div id="providerBox">
+<form class="card" id="providerForm" novalidate>
+<div class="grid">
+<label>Nombre del negocio *<input name="business_name" required maxlength="120" placeholder="Ej. Salón Las Palmas"></label>
+<label>Tu nombre *<input name="contact_name" required maxlength="120" placeholder="Nombre y apellido"></label>
+<label>WhatsApp *<input name="whatsapp" required inputmode="tel" maxlength="30" placeholder="646 000 0000"></label>
+<label>Correo (opcional)<input name="email" type="email" maxlength="160" placeholder="tucorreo@ejemplo.com"></label>
+<label>Categoría *<select name="category" id="categorySel" required></select></label>
+<label>Ciudad<input name="city" maxlength="80" value="Ensenada"></label>
+</div>
+<label>Tu paquete o servicio principal *<textarea name="package_description" required maxlength="1000" rows="3" placeholder="Ej. Salón para 150 personas, 6 horas, incluye mesas, sillas y cocina"></textarea></label>
+<div class="grid">
+<label>Precio desde (MXN, opcional)<input name="price_from_mxn" type="number" min="0" step="1" placeholder="Ej. 15000"></label>
+<label>Facebook o Instagram (opcional)<input name="social_url" maxlength="300" placeholder="https://facebook.com/tunegocio"></label>
+</div>
+<label>Algo más que quieras contarnos (opcional)<textarea name="notes" maxlength="1000" rows="2"></textarea></label>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="primary" type="submit">Enviar mi registro</button>
+<p class="msg" id="providerMsg" role="status"></p>
+</form>
+</div>
+</div></section>
+
+<section id="clientes"><div class="wrap">
+<h2>¿Vas a celebrar algo?</h2>
+<p class="sub">Todavía no abrimos a clientes: primero estamos juntando a los proveedores. Déjanos tu contacto y te avisamos en cuanto Planevent abra.</p>
+<div id="leadBox">
+<form class="card" id="leadForm" novalidate>
+<div class="grid">
+<label>Tu nombre *<input name="name" required maxlength="120"></label>
+<label>WhatsApp o correo *<input name="contact" required maxlength="160" placeholder="646 000 0000"></label>
+<label>Tipo de evento<input name="event_type" maxlength="80" placeholder="Boda, XV años, cumpleaños…"></label>
+<label>Fecha tentativa<input name="event_date" type="date"></label>
+<label>Presupuesto aproximado (MXN)<input name="budget_mxn" type="number" min="0" step="1" placeholder="Ej. 60000"></label>
+</div>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="primary" type="submit">Avísenme cuando abra</button>
+<p class="msg" id="leadMsg" role="status"></p>
+</form>
+</div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+<h2>Preguntas frecuentes</h2>
+<details><summary>¿Cuánto cuesta registrar mi negocio?</summary><p>Nada. El registro es gratis y aparecer en Planevent también. Solo se cobra una comisión de alrededor del 10% cuando se cierra una venta que llegó por la plataforma.</p></details>
+<details><summary>¿Cuándo abre Planevent a clientes?</summary><p>Cuando tengamos proveedores suficientes en las categorías principales para armar paquetes completos. Por eso el registro de proveedores va primero.</p></details>
+<details><summary>¿Quién firma el contrato con el cliente?</summary><p>Cada proveedor firma su propio contrato con el cliente por su servicio. Planevent conecta a las partes y arma el paquete; tú respondes por tu trabajo y cobras tu precio.</p></details>
+<details><summary>¿Qué pasa después de registrarme?</summary><p>Revisamos tu registro y te contactamos por WhatsApp para confirmar tus datos y paquetes. Tu negocio aparece cuando la plataforma abra y tu registro esté aprobado.</p></details>
+<details><summary>Soy cliente, ¿ya puedo cotizar?</summary><p>Todavía no. Déjanos tu contacto en la sección de clientes y te avisamos en cuanto abramos.</p></details>
+</div></section>
+
+<footer>
+<a class="logo" href="/">Plane<span>vent</span></a>
+<p>Fiestas por presupuesto en Ensenada, B.C. · En desarrollo</p>
+</footer>
+
+<script>
+const CATS=[["salon","🏛️","Salón"],["foto","📸","Fotografía"],["video","🎥","Video"],["banquete","🍽️","Banquete"],["musica","🎵","Música / DJ"],["decoracion","🎈","Decoración"],["pastel","🎂","Pastel"],["mobiliario","🪑","Mobiliario"],["otro","✨","Otro"]];
+const catsEl=document.getElementById('cats'),sel=document.getElementById('categorySel');
+sel.innerHTML='<option value="">Elige tu categoría</option>'+CATS.map(c=>`<option value="${c[0]}">${c[2]}</option>`).join('');
+catsEl.innerHTML=CATS.map(c=>`<div class="cat" data-cat="${c[0]}" role="button" tabindex="0"><span class="ic">${c[1]}</span>${c[2]}</div>`).join('');
+function pick(cat){sel.value=cat;document.querySelectorAll('.cat').forEach(el=>el.classList.toggle('sel',el.dataset.cat===cat));document.getElementById('registro').scrollIntoView({behavior:'smooth'});}
+catsEl.addEventListener('click',e=>{const el=e.target.closest('.cat');if(el)pick(el.dataset.cat);});
+sel.addEventListener('change',()=>document.querySelectorAll('.cat').forEach(el=>el.classList.toggle('sel',el.dataset.cat===sel.value)));
+
+const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function submitForm(formId,msgId,boxId,url,successHtml){
+  const form=document.getElementById(formId),msg=document.getElementById(msgId),btn=form.querySelector('button');
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();msg.className='msg';msg.textContent='Enviando…';btn.disabled=true;
+    const data=Object.fromEntries(new FormData(form).entries());
+    try{
+      const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok)throw new Error(j.error||'No pudimos guardar tu registro. Inténtalo de nuevo.');
+      document.getElementById(boxId).innerHTML=successHtml(data);
+    }catch(err){msg.className='msg err';msg.textContent=err.message;btn.disabled=false;}
+  });
+}
+submitForm('providerForm','providerMsg','providerBox','/api/providers',d=>`
+<div class="success"><div class="big">🎉</div><h2>¡Registro recibido!</h2>
+<p>Gracias, <b>${esc(d.contact_name)}</b>. Tu negocio <b>${esc(d.business_name)}</b> quedó registrado y pendiente de revisión.</p>
+<p>Te contactamos por WhatsApp al <b>${esc(d.whatsapp)}</b> para confirmar tus datos y paquetes. En cuanto Planevent abra, los proveedores aprobados aparecen primero.</p></div>`);
+submitForm('leadForm','leadMsg','leadBox','/api/leads',d=>`
+<div class="success"><div class="big">🎉</div><h2>¡Ya quedaste en la lista!</h2>
+<p>Gracias, <b>${esc(d.name)}</b>. Te avisamos a <b>${esc(d.contact)}</b> en cuanto Planevent abra a clientes.</p></div>`);
+</script>
+</body>
+</html>
